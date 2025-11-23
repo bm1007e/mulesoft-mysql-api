@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="1a4821df-efa9-4e3e-ba2d-32ad450af47f" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config1" doc:name="Database Config" doc:id="b5bdea2d-65c1-4226-b502-bf10406d4a56" >
+		<db:my-sql-connection host="localhost" port="3307" user="root" password="admin" database="mini_agenda" />
+	</db:config>
+	<flow name="conectividad-de-sistemas-2Flow" doc:id="74b0df4f-d900-45c2-ae55-88c1bfebbc6e" >
+		<http:listener doc:name="Listener" doc:id="f98bf73b-dcef-4812-87d0-22bf36c8c62d" path=":/api/nombres" config-ref="HTTP_Listener_config"/>
+		<db:select doc:name="Select" doc:id="eeb2e5d7-514c-498c-b2b6-655f2941fb33" config-ref="Database_Config1" queryTimeoutUnit="DAYS">
+			<db:sql ><![CDATA[SELECT nombres FROM contacto]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="43db734c-bd55-4251-b5b8-6d921b119751" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload map ((item, index) -> item.nombres)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
